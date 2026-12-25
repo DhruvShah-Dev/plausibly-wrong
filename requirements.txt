@@ -3,4 +3,4 @@ sqlglot>=30
 pandas>=3.0
 openpyxl>=3.1
 streamlit>=1.60
-pytest>=8
+pytest>=9.2.0
