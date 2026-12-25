@@ -1,8 +1,21 @@
-# Plausibly Wrong
+# Plausibly Wrong: testing checks for AI data analysts
+
+[![tests](https://github.com/DhruvShah-Dev/plausibly-wrong/actions/workflows/tests.yml/badge.svg)](https://github.com/DhruvShah-Dev/plausibly-wrong/actions/workflows/tests.yml)
+[![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](requirements.txt)
+[![DuckDB](https://img.shields.io/badge/database-DuckDB-yellow.svg)](https://duckdb.org)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Can automated checks catch an AI analyst's convincing mistakes before a person acts on them?**
 
 Business teams increasingly ask AI questions about their data. When the AI misreads a metric, its SQL still runs and returns a believable number, so nobody notices. This project measures how often that happens on public healthcare payment-dispute data, and whether automated checks can stop it without blocking correct answers.
+
+**[See the results page](https://dhruvshah-dev.github.io/plausibly-wrong/)** | [Every failure and its cause](reports/failures.md) | [Test protocol](PROTOCOL.md)
+
+![Bar chart of what the manager was shown. Small model: wrong numbers in 11.7% of answers with the schema only, 0% with checks added, 3.3% with definitions, and 0.6% with definitions and checks. Large model: 2.2%, 0%, 1.1% and 1.1%.](docs/images/results.png)
+
+- **5.7 million** disputed line items from public CMS files, checked against CMS's own published totals
+- **100 questions**: 60 answerable, 20 ambiguous, 20 that the data cannot answer
+- **60 kept hidden** until the checks were frozen, then tested once
 
 ## Results
 
@@ -31,8 +44,6 @@ Zero errors in 180 answers does not mean the true rate is zero. With 60 question
 
 Checks added about 4 seconds for the small model and 2 for the large one. At API list price a checked answer cost about $0.001 with Haiku and $0.02 with Opus.
 
-[Every failure and its cause](reports/failures.md) | [Test protocol](PROTOCOL.md) | [Results page](docs/index.html)
-
 ### Mistakes that looked right
 
 | Question | AI said | Correct | What went wrong |
@@ -58,6 +69,10 @@ flowchart LR
 1. **Rules** ([checks.py](src/plausibly_wrong/checks.py)) read the question, SQL and result. They look for row duplication, bad joins, missing filters, wrong denominators, double-counted totals, filed/closed mix-ups, unpublished fields, missing periods and counts above the official CMS total.
 2. **A reviewer**, the same AI model in a separate call, judges the SQL and result against the definitions.
 3. An answer is shown only if both let it through.
+
+![Demo app. The AI's unchecked answer of 82.3 is on the left. On the right, the checks send it to an analyst because the SQL counts line items instead of disputes.](docs/images/demo.png)
+
+*The demo: the AI said 82.3%, the right answer is 83.8%, and the checks stopped it.*
 
 C uses B's own drafts, so the difference between them comes from the checks alone. On version A, rules alone caught 19 of 21 errors, and the reviewer alone caught 20.
 
@@ -111,3 +126,5 @@ python -m plausibly_wrong.evaluate hidden claude-haiku-5-5
 ## Data and license
 
 Code: [MIT](LICENSE). Data: Centers for Medicare & Medicaid Services (2025), Federal IDR Public Use File and Federal IDR Supplemental Tables, retrieved from [cms.gov](https://www.cms.gov/nosurprises/policies-and-resources/reports) and processed by the author. The CMS files are not included here. CMS does not guarantee their accuracy and does not endorse this project. Provider and plan names appear only as published by CMS, and a win rate says nothing about anyone's conduct. This is a demonstration, not legal, financial or medical advice.
+
+**Keywords:** text-to-SQL evaluation, LLM evaluation, AI data analyst, silent errors, SQL guardrails, semantic layer, metric definitions, data quality, healthcare analytics, No Surprises Act, Independent Dispute Resolution (IDR), CMS open data.
