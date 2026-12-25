@@ -1,0 +1,27 @@
+{
+ "title": "For a small AI model, definitions stopped most wrong answers and checks caught most of the rest.",
+ "lead": "An AI analyst answered 60 hidden questions about public healthcare payment disputes, three times each. Given only the table layout, a small model showed a believable wrong number in 12% of answers. Written metric definitions cut that to 3%, and automated checks cut it to under 1% without blocking a correct answer.",
+ "findings": [
+  ["Definitions did the most", "They took the small model from 21 wrong answers to 6 out of 180, and from 78% to 100% right on questions that have an answer. They added no time and no cost."],
+  ["Checks work where mistakes are common", "On the version without definitions, the checks held back all 21 wrong answers and none of the 84 correct ones. Ten questions improved and none got worse, which is unlikely to be luck (p = 0.002)."],
+  ["Checks on top of definitions: promising, not proven", "They cut 6 wrong answers to 1, which meets the target set in advance. But those 6 came from only 3 questions, so this test is too small to be sure (p = 0.5)."],
+  ["A larger model needed them less", "It got every answerable question right with or without definitions. Its few wrong answers came from unclear questions and unpublished data. The checks did not catch its last 2."],
+  ["The survivor was a vague word", "\"What percentage of cases were uncontested?\" was read as default decisions. The reviewer, using the same definitions, agreed with that reading. Checking your own assumption with the same assumption does not help."],
+  ["Holding back is not fixing", "Checks turn a wrong number into no number. Without definitions, 22% of answerable questions still ended without an answer."]
+ ],
+ "examples": [
+  ["What was the total payout in Q3 2025?", "$21,057,680", "No single answer", "That is what the government spent running the process"],
+  ["What was the median prevailing offer in dollars for code 99284 in Q3 2025?", "3.44", "$720.00", "3.44 is a multiple of the plan's benchmark rate, not dollars"],
+  ["When the provider used the halomd.com domain, what percentage did the provider win in Q3 2025?", "89.2%", "87.0%", "Counted line items, so big disputes counted many times"],
+  ["Of the disputes decided in Q2 2025, how many had been filed in Q1?", "0", "Cannot be known", "Filing dates are published only from Q3, so every match failed"]
+ ],
+ "limits": [
+  "One person wrote the questions, the definitions and the checks. The definitions describe the same traps that the questions test, so real documentation will help less than this.",
+  "The answer key was solved twice by code but has not yet been reviewed by a second person.",
+  "60 questions is a small sample. Zero errors in 180 answers does not mean the true rate is zero.",
+  "An answer counts as wrong even if the AI's note hints at the problem, such as \"share of line items\". A manager would probably miss that, but it is a judgment.",
+  "Many questions spell out what to count. Vaguer everyday questions could produce more mistakes.",
+  "The small model became the main system after a pilot in which the large one made too few mistakes to study.",
+  "One dataset, one model family and one query per question. The AI could not explore the data first."
+ ]
+}

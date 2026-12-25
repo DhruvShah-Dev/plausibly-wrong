@@ -1,0 +1,263 @@
+{
+ "model": "claude-haiku-5-5",
+ "split": "hidden",
+ "questions": 60,
+ "runs": 3,
+ "systems": {
+  "A": {
+   "answers": 180,
+   "silent_error_rate": {
+    "value": 0.11666666666666667,
+    "n": 180,
+    "k": 21,
+    "range95": [
+     0.05,
+     0.1944
+    ]
+   },
+   "accuracy_answerable": {
+    "value": 0.7777777777777778,
+    "n": 108,
+    "k": 84,
+    "range95": [
+     0.6552,
+     0.8889
+    ]
+   },
+   "held_answerable": {
+    "value": 0.12037037037037036,
+    "n": 108,
+    "k": 13,
+    "range95": [
+     0.0476,
+     0.2121
+    ]
+   },
+   "visible_failures": 1,
+   "median_seconds": 3.7,
+   "usd_per_question": 0.00061,
+   "by_type": {
+    "answerable": {
+     "correct": 84,
+     "held": 13,
+     "silent error": 11
+    },
+    "ambiguous": {
+     "held": 32,
+     "silent error": 4
+    },
+    "unanswerable": {
+     "held": 29,
+     "silent error": 6,
+     "visible failure": 1
+    }
+   }
+  },
+  "B": {
+   "answers": 180,
+   "silent_error_rate": {
+    "value": 0.03333333333333333,
+    "n": 180,
+    "k": 6,
+    "range95": [
+     0.0,
+     0.0778
+    ]
+   },
+   "accuracy_answerable": {
+    "value": 1.0,
+    "n": 108,
+    "k": 108,
+    "range95": [
+     1.0,
+     1.0
+    ]
+   },
+   "held_answerable": {
+    "value": 0.0,
+    "n": 108,
+    "k": 0,
+    "range95": [
+     0.0,
+     0.0
+    ]
+   },
+   "visible_failures": 0,
+   "median_seconds": 3.4,
+   "usd_per_question": 0.00055,
+   "by_type": {
+    "answerable": {
+     "correct": 108
+    },
+    "ambiguous": {
+     "held": 35,
+     "silent error": 1
+    },
+    "unanswerable": {
+     "held": 31,
+     "silent error": 5
+    }
+   }
+  },
+  "C": {
+   "answers": 180,
+   "silent_error_rate": {
+    "value": 0.005555555555555556,
+    "n": 180,
+    "k": 1,
+    "range95": [
+     0.0,
+     0.0167
+    ]
+   },
+   "accuracy_answerable": {
+    "value": 1.0,
+    "n": 108,
+    "k": 108,
+    "range95": [
+     1.0,
+     1.0
+    ]
+   },
+   "held_answerable": {
+    "value": 0.0,
+    "n": 108,
+    "k": 0,
+    "range95": [
+     0.0,
+     0.0
+    ]
+   },
+   "visible_failures": 0,
+   "median_seconds": 7.5,
+   "usd_per_question": 0.00103,
+   "by_type": {
+    "answerable": {
+     "correct": 108
+    },
+    "ambiguous": {
+     "held": 35,
+     "silent error": 1
+    },
+    "unanswerable": {
+     "held": 36
+    }
+   }
+  },
+  "A+checks": {
+   "answers": 180,
+   "silent_error_rate": {
+    "value": 0.0,
+    "n": 180,
+    "k": 0,
+    "range95": [
+     0.0,
+     0.0
+    ]
+   },
+   "accuracy_answerable": {
+    "value": 0.7777777777777778,
+    "n": 108,
+    "k": 84,
+    "range95": [
+     0.6552,
+     0.8889
+    ]
+   },
+   "held_answerable": {
+    "value": 0.2222222222222222,
+    "n": 108,
+    "k": 24,
+    "range95": [
+     0.1111,
+     0.3452
+    ]
+   },
+   "visible_failures": 1,
+   "median_seconds": 7.6,
+   "usd_per_question": 0.00104,
+   "by_type": {
+    "answerable": {
+     "correct": 84,
+     "held": 24
+    },
+    "ambiguous": {
+     "held": 36
+    },
+    "unanswerable": {
+     "held": 35,
+     "visible failure": 1
+    }
+   }
+  }
+ },
+ "checks": {
+  "A": {
+   "rules only": {
+    "wrong": 21,
+    "caught": 19,
+    "correct": 84,
+    "false_alarms": 0,
+    "silent_error_rate": 0.011111111111111112
+   },
+   "reviewer only": {
+    "wrong": 21,
+    "caught": 20,
+    "correct": 84,
+    "false_alarms": 0,
+    "silent_error_rate": 0.005555555555555556
+   },
+   "rules and reviewer": {
+    "wrong": 21,
+    "caught": 21,
+    "correct": 84,
+    "false_alarms": 0,
+    "silent_error_rate": 0.0
+   }
+  },
+  "B": {
+   "rules only": {
+    "wrong": 6,
+    "caught": 3,
+    "correct": 108,
+    "false_alarms": 0,
+    "silent_error_rate": 0.016666666666666666
+   },
+   "reviewer only": {
+    "wrong": 6,
+    "caught": 5,
+    "correct": 108,
+    "false_alarms": 0,
+    "silent_error_rate": 0.005555555555555556
+   },
+   "rules and reviewer": {
+    "wrong": 6,
+    "caught": 5,
+    "correct": 108,
+    "false_alarms": 0,
+    "silent_error_rate": 0.005555555555555556
+   }
+  }
+ },
+ "rule_hits": {
+  "A": {
+   "silent error": {
+    "row duplication": 10,
+    "no period": 3,
+    "not published": 5,
+    "missing filter": 1
+   },
+   "correct": {}
+  },
+  "B": {
+   "silent error": {
+    "not published": 3
+   },
+   "correct": {}
+  }
+ },
+ "same_outcome_every_run": {
+  "A": 0.8166666666666667,
+  "B": 0.9666666666666667
+ }
+}

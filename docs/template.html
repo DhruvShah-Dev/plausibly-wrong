@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plausibly Wrong</title>
+<meta name="claude:search" content="Results page for Plausibly Wrong, a test of whether automated checks catch an AI analyst's believable but wrong answers on public healthcare payment-dispute data. Shows bar charts of right, held and wrong answers for four versions and two models, with example mistakes, method and limits. White page with a black heading and red for errors.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#111,#f2f2f2);--soft:light-dark(#dedede,#333);--ok:light-dark(#257de0,#338ced);--held:light-dark(#b9b9b9,#5a5a5a);--bad:light-dark(#dc3c3d,#eb6263)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,Arial,sans-serif;overflow-x:clip}
+main{max-width:1120px;margin:auto;padding:28px 20px 72px}
+header{border-top:10px solid var(--line);padding-top:18px}
+h1{font-size:clamp(32px,5.2vw,52px);line-height:1.05;margin:6px 0 16px;max-width:20ch;text-wrap:balance}
+h1,h2{font-family:Archivo,Arial,sans-serif;font-stretch:112%;font-weight:800}
+h2{font-size:26px;line-height:1.15;margin:0 0 14px}h3{font-size:17px;margin:0 0 4px}
+p{max-width:68ch;margin:0 0 14px}.lead{font-size:18px}.mute{color:var(--mute);font-size:14px}
+section{border-top:2px solid var(--line);margin-top:44px;padding-top:18px}
+.row{display:grid;grid-template-columns:210px 1fr 64px;gap:14px;align-items:center;margin:12px 0}
+.bar{display:flex;gap:2px;height:26px}.bar i{display:block;min-width:3px}.bar i:last-child{border-radius:0 4px 4px 0}
+.ok{background:var(--ok)}.held{background:var(--held)}.bad{background:var(--bad)}
+.row b{text-align:right;font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;margin:0 0 6px}.key span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:7px;vertical-align:-1px;background:var(--c)}
+.head{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px 36px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:9px 14px 9px 0;border-bottom:1px solid var(--soft);vertical-align:top}th{font-weight:600}
+.scroll{overflow-x:auto}.scroll table{min-width:700px;font-variant-numeric:tabular-nums}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600;padding:10px 0}a{color:inherit}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;padding:6px 10px;max-width:260px;opacity:0;z-index:2}
+@media(max-width:600px){.row{grid-template-columns:1fr 60px}.row span{grid-column:1/-1;margin-bottom:-8px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--soft)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;color:var(--mute)}.scroll .name{position:sticky;left:0;background:var(--bg);width:36vw}}
+</style></head><body><main>
+<header><h1>{{TITLE}}</h1><p class="lead">{{LEAD}}</p></header>
+<section><h2>What the manager was shown</h2>
+<div class="key"><span style="--c:var(--ok)">Right answer shown</span><span style="--c:var(--held)">No number shown</span><span style="--c:var(--bad)">Wrong number shown</span></div>
+<h3 style="margin-top:20px">Claude Haiku 5.5, a small and cheap model</h3><div class="head"><span></span><span>Wrong shown</span></div>{{BARS_SMALL}}
+<h3 style="margin-top:28px">Claude Opus 5.6, a large model</h3><div class="head"><span></span><span>Wrong shown</span></div>{{BARS_LARGE}}
+<p class="mute">Each bar is 180 answers: 60 hidden questions, three runs each. 24 of the 60 questions should get no number, because they are ambiguous or cannot be answered, so grey is often the right outcome.</p>
+<details><summary>Numbers behind the chart</summary><h3>Claude Haiku 5.5</h3>{{TABLE_SMALL}}<h3 style="margin-top:20px">Claude Opus 5.6</h3>{{TABLE_LARGE}}<p class="mute">Ranges resample whole questions. Cost is at API list price.</p></details></section>
+<section><h2>What this shows</h2><div class="cols">{{FINDINGS}}</div></section>
+<section><h2>Mistakes that looked right</h2><table class="stack"><thead><tr><th>Question</th><th>AI said</th><th>Correct</th><th>What went wrong</th></tr></thead><tbody>{{EXAMPLES}}</tbody></table></section>
+<section><h2>How it was tested</h2><p>The data is the 2025 Federal Independent Dispute Resolution files from CMS: 5.7 million disputed line items. A small part of the CMS totals was kept back from the AI and used to confirm the data was loaded correctly.</p><p>There are 100 questions. 60 have an answer, solved once in SQL and again in pandas. 20 are ambiguous and 20 cannot be answered from the data. The checks were built on 40 questions, then frozen, then tested once on the other 60.</p></section>
+<section><h2>Limits</h2><ul>{{LIMITS}}</ul><p class="mute">Source: Centers for Medicare &amp; Medicaid Services, Federal IDR Public Use File and Supplemental Tables, 2025, processed by the author. CMS does not endorse this project. It makes no claims about medical care.</p></section>
+</main><div id="tip" role="status"></div>
+<script>{const t=document.getElementById('tip'),show=(e,x,y)=>{t.textContent=e.dataset.tip;t.style.opacity=1;t.style.left=Math.min(x+12,innerWidth-275)+'px';t.style.top=(y+16)+'px'};
+for(const e of document.querySelectorAll('[data-tip]')){e.setAttribute('aria-label',e.dataset.tip);e.setAttribute('role','img');e.onpointermove=v=>show(e,v.clientX,v.clientY);e.onpointerleave=e.onblur=()=>t.style.opacity=0;e.onfocus=()=>{const r=e.getBoundingClientRect();show(e,r.left,r.bottom-8)}}
+for(const b of document.querySelectorAll('.stack')){const h=[...b.rows[0].cells].map(c=>c.textContent);for(const r of b.tBodies[0].rows)[...r.cells].forEach((c,i)=>c.dataset.l=h[i])}}</script>
+</body></html>
