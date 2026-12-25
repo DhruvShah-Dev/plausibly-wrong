@@ -1,5 +1,5 @@
 duckdb>=2.0,<3
-sqlglot>=30
+sqlglot>=30.41.0
 pandas>=3.1.2
 openpyxl>=3.1.5
 streamlit>=1.60
