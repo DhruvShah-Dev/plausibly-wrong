@@ -1,6 +1,6 @@
 duckdb>=2.0,<3
 sqlglot>=30
-pandas>=3.0
+pandas>=3.1.2
 openpyxl>=3.1
 streamlit>=1.60
 pytest>=8
