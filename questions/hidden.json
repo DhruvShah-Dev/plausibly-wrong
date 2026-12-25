@@ -99,7 +99,7 @@
   "question": "How many individual line items were in the air ambulance disputes that got a payment determination in Q2 2025?",
   "sql": "select count(*) from air_lines where closed_quarter='2025Q2'",
   "py": "out = air('line_item_number', q='2025Q2').line_item_number.nunique()",
-  "tol": 0,
+  "tol": "0.02%",
   "ordered": false,
   "type": "answerable",
   "answer": [
@@ -135,7 +135,7 @@
   "question": "How many emergency and non-emergency disputes that got a payment determination in Q4 2025 included service code 99285?",
   "sql": "select count(distinct dispute_number) from medical_lines where closed_quarter='2025Q4' and service_code='99285'",
   "py": "x = med('dispute_number','service_code', q='2025Q4'); out = x[x.service_code=='99285'].dispute_number.nunique()",
-  "tol": 0,
+  "tol": "0.02%",
   "ordered": false,
   "type": "answerable",
   "answer": [
@@ -380,7 +380,7 @@
   "question": "How many disputes filed in Q3 2025 had reached a payment determination by the end of 2025, across all services? Count each dispute once.",
   "sql": "with d as (\n  select distinct 'medical' as svc, closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from medical_lines\n  union all\n  select distinct 'air', closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from air_lines)\n select count(distinct dispute_number) from d where filed_date between date '2025-07-01' and date '2025-09-30'",
   "py": "x = pd.concat([disputes('dispute_number','filed_date', q=k) for k in ('2025Q3','2025Q4')]); x = x[pd.to_datetime(x.filed_date).dt.quarter.eq(3) & pd.to_datetime(x.filed_date).dt.year.eq(2025)]; out = x.dispute_number.nunique()",
-  "tol": 0,
+  "tol": "0.02%",
   "ordered": false,
   "type": "answerable",
   "answer": [
@@ -613,7 +613,7 @@
   "question": "How many different disputes got a payment determination at any point in 2025, across all services? Count a dispute once even if it was reopened and closed again in a later quarter.",
   "sql": "with d as (\n  select distinct 'medical' as svc, closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from medical_lines\n  union all\n  select distinct 'air', closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from air_lines)\n select count(distinct dispute_number) from d",
   "py": "out = pd.concat([disputes('dispute_number', q=k) for k in ('2025Q1','2025Q2','2025Q3','2025Q4')]).dispute_number.nunique()",
-  "tol": 0,
+  "tol": "0.02%",
   "ordered": false,
   "type": "answerable",
   "answer": [

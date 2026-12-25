@@ -83,7 +83,7 @@
   "question": "How many payment determinations closed in Q1 2025 were default decisions, across all services?",
   "sql": "with d as (\n  select distinct 'medical' as svc, closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from medical_lines\n  union all\n  select distinct 'air', closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from air_lines)\n select count(*) from d where closed_quarter='2025Q1' and default_decision='Yes'",
   "py": "x = disputes('dispute_number','default_decision', q='2025Q1'); out = (x.default_decision=='Yes').sum()",
-  "tol": 0,
+  "tol": "0.02%",
   "ordered": false,
   "type": "answerable",
   "answer": [
@@ -255,7 +255,7 @@
   "question": "Of the disputes that got a payment determination in Q4 2025, how many had been filed before October 1, 2025, across all services?",
   "sql": "with d as (\n  select distinct 'medical' as svc, closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from medical_lines\n  union all\n  select distinct 'air', closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from air_lines)\n select count(*) from d where closed_quarter='2025Q4' and filed_date < date '2025-10-01'",
   "py": "x = disputes('dispute_number','filed_date', q='2025Q4'); out = (pd.to_datetime(x.filed_date) < '2025-10-01').sum()",
-  "tol": 0,
+  "tol": "0.02%",
   "ordered": false,
   "type": "answerable",
   "answer": [

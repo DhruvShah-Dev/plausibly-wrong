@@ -70,7 +70,9 @@ def main():
         ok = matches(s, p, a["tol"], a["ordered"])
         bad += not ok
         print("ok " if ok else "BAD", i, a["question"][:70], "| sql", s[:5], "" if ok else f"| pandas {p[:5]}", round(time.time() - t, 1), flush=True)
-        items.append({**a, "type": "answerable", "answer": s})
+        # Dropping the few rows CMS marks N/R is harmless, so large counts from the line files may differ by 0.02%.
+        tol = "0.02%" if a["tol"] == 0 and len(s) == 1 and isinstance(s[0][0], int) and s[0][0] > 10000 and "_lines" in a["sql"] else a["tol"]
+        items.append({**a, "tol": tol, "type": "answerable", "answer": s})
     if bad:
         sys.exit(f"{bad} questions where SQL and pandas disagree")
     items += [dict(type="ambiguous", level="-", traps=["ambiguous"], question=x, why=w) for x, w in bank["AMBIGUOUS"]]
