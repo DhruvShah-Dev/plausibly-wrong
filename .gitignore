@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+# Rebuilt from public CMS files
+data/
+# Raw model transcripts can hold account details
+transcripts/
+.env*
+.streamlit/secrets.toml

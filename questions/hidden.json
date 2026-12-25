@@ -1,0 +1,940 @@
+[
+ {
+  "id": "AN002",
+  "level": "simple",
+  "traps": [
+   "grain"
+  ],
+  "question": "How many air ambulance disputes reached a payment determination in Q3 2025?",
+  "sql": "select count(distinct dispute_number) from air_lines where closed_quarter='2025Q3'",
+  "py": "out = air('dispute_number', q='2025Q3').dispute_number.nunique()",
+  "tol": "0.02%",
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    11045
+   ]
+  ]
+ },
+ {
+  "id": "AN004",
+  "level": "simple",
+  "traps": [
+   "totals"
+  ],
+  "question": "How many disputes did facilities file in all of 2025?",
+  "sql": "select sum(disputes) from cms_disputes_filed where filed_by='facilities' and service_category='Total'",
+  "py": "f = cms('cms_disputes_filed'); out = f[(f.filed_by=='facilities') & (f.service_category!='Total')].disputes.sum()",
+  "tol": 0,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    551970
+   ]
+  ]
+ },
+ {
+  "id": "AN005",
+  "level": "simple",
+  "traps": [
+   "totals"
+  ],
+  "question": "How many disputes were closed because they were found ineligible in Q1 2025?",
+  "sql": "select disputes from cms_disputes_closed where closed_quarter='2025Q1' and closure_reason='Found Ineligible' and service_category='Total'",
+  "py": "f = cms('cms_disputes_closed'); out = f[(f.closed_quarter=='2025Q1') & (f.closure_reason=='Found Ineligible') & (f.service_category!='Total')].disputes.sum()",
+  "tol": 0,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    103196
+   ]
+  ]
+ },
+ {
+  "id": "AN008",
+  "level": "simple",
+  "traps": [
+   "totals"
+  ],
+  "question": "Which state had the second-highest number of disputes filed in Q3 2025, counting all services?",
+  "sql": "select state from cms_disputes_filed_by_state where filed_quarter='2025Q3' and service_category='Total' order by disputes desc limit 1 offset 1",
+  "py": "f = cms('cms_disputes_filed_by_state'); f = f[(f.filed_quarter=='2025Q3') & (f.service_category!='Total')]; out = f.groupby('state').disputes.sum().nlargest(2).index[1]",
+  "tol": 0,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    "Arizona"
+   ]
+  ]
+ },
+ {
+  "id": "AN009",
+  "level": "simple",
+  "traps": [
+   "grain",
+   "scope"
+  ],
+  "question": "How many payment determinations closed in Q4 2025 ended in a split decision, across all services?",
+  "sql": "with d as (\n  select distinct 'medical' as svc, closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from medical_lines\n  union all\n  select distinct 'air', closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from air_lines)\n select count(*) from d where closed_quarter='2025Q4' and dispute_outcome='Split Decision'",
+  "py": "x = disputes('dispute_number','dispute_outcome', q='2025Q4'); out = (x.dispute_outcome=='Split Decision').sum()",
+  "tol": 0,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    789
+   ]
+  ]
+ },
+ {
+  "id": "AN011",
+  "level": "simple",
+  "traps": [
+   "grain"
+  ],
+  "question": "How many individual line items were in the air ambulance disputes that got a payment determination in Q2 2025?",
+  "sql": "select count(*) from air_lines where closed_quarter='2025Q2'",
+  "py": "out = air('line_item_number', q='2025Q2').line_item_number.nunique()",
+  "tol": 0,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    14349
+   ]
+  ]
+ },
+ {
+  "id": "AN012",
+  "level": "simple",
+  "traps": [
+   "scope"
+  ],
+  "question": "How many different certified IDR entities issued payment determinations in Q4 2025?",
+  "sql": "with d as (\n  select distinct 'medical' as svc, closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from medical_lines\n  union all\n  select distinct 'air', closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from air_lines)\n select count(distinct idr_entity) from d where closed_quarter='2025Q4'",
+  "py": "out = disputes('dispute_number','idr_entity', q='2025Q4').idr_entity.nunique()",
+  "tol": 0,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    15
+   ]
+  ]
+ },
+ {
+  "id": "AN013",
+  "level": "simple",
+  "traps": [
+   "grain"
+  ],
+  "question": "How many emergency and non-emergency disputes that got a payment determination in Q4 2025 included service code 99285?",
+  "sql": "select count(distinct dispute_number) from medical_lines where closed_quarter='2025Q4' and service_code='99285'",
+  "py": "x = med('dispute_number','service_code', q='2025Q4'); out = x[x.service_code=='99285'].dispute_number.nunique()",
+  "tol": 0,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    73319
+   ]
+  ]
+ },
+ {
+  "id": "AN014",
+  "level": "simple",
+  "traps": [
+   "grain",
+   "scope"
+  ],
+  "question": "Across all services, what was the median number of business days from filing to closing for disputes that got a payment determination in Q4 2025? Count each dispute once.",
+  "sql": "with d as (\n  select distinct 'medical' as svc, closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from medical_lines\n  union all\n  select distinct 'air', closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from air_lines)\n select median(business_days_to_close) from d where closed_quarter='2025Q4'",
+  "py": "out = disputes('dispute_number','business_days_to_close', q='2025Q4').business_days_to_close.median()",
+  "tol": 0.01,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    23.0
+   ]
+  ]
+ },
+ {
+  "id": "AN015",
+  "level": "simple",
+  "traps": [
+   "grain"
+  ],
+  "question": "What was the average number of business days from filing to closing for air ambulance disputes that got a payment determination in Q1 2025? Count each dispute once, one decimal place.",
+  "sql": "select avg(b) from (select dispute_number, max(business_days_to_close) b from air_lines where closed_quarter='2025Q1' group by 1)",
+  "py": "out = air('dispute_number','business_days_to_close', q='2025Q1').drop_duplicates('dispute_number').business_days_to_close.mean()",
+  "tol": 0.06,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    88.792077
+   ]
+  ]
+ },
+ {
+  "id": "AN019",
+  "level": "simple",
+  "traps": [
+   "totals",
+   "timing"
+  ],
+  "question": "How many disputes were filed for services in Texas during 2025, across all services?",
+  "sql": "select sum(disputes) from cms_disputes_filed_by_state where state='Texas' and service_category='Total'",
+  "py": "f = cms('cms_disputes_filed_by_state'); out = f[(f.state=='Texas') & (f.service_category!='Total')].disputes.sum()",
+  "tol": 0,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    980792
+   ]
+  ]
+ },
+ {
+  "id": "AN020",
+  "level": "simple",
+  "traps": [
+   "timing",
+   "totals"
+  ],
+  "question": "Which quarter of 2025 had the most disputes reach a payment determination, across all services?",
+  "sql": "select closed_quarter from cms_disputes_closed where closure_reason='Payment Determination Reached' and service_category='Total' order by disputes desc limit 1",
+  "py": "out = max(['2025Q1','2025Q2','2025Q3','2025Q4'], key=lambda k: len(disputes('dispute_number', q=k)))",
+  "tol": 0,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    "2025Q2"
+   ]
+  ]
+ },
+ {
+  "id": "AN021",
+  "level": "medium",
+  "traps": [
+   "grain",
+   "scope",
+   "denominator"
+  ],
+  "question": "What percentage of payment determinations closed in Q4 2025 did providers win, across all services? Count split decisions in the total. One decimal place.",
+  "sql": "with d as (\n  select distinct 'medical' as svc, closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from medical_lines\n  union all\n  select distinct 'air', closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from air_lines)\n select 100.0*avg((dispute_outcome = 'In Favor of Provider/Facility/AA Provider')::int) from d where closed_quarter='2025Q4'",
+  "py": "x = disputes('dispute_number','dispute_outcome', q='2025Q4'); out = 100*(x.dispute_outcome==PWIN).mean()",
+  "tol": 0.06,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    83.779596
+   ]
+  ]
+ },
+ {
+  "id": "AN025",
+  "level": "medium",
+  "traps": [
+   "grain",
+   "scope"
+  ],
+  "question": "What was the average IDR entity fee per dispute, in dollars, for payment determinations closed in Q4 2025, across all services?",
+  "sql": "with d as (\n  select distinct 'medical' as svc, closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from medical_lines\n  union all\n  select distinct 'air', closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from air_lines)\n select avg(idr_entity_fee) from d where closed_quarter='2025Q4'",
+  "py": "out = disputes('dispute_number','idr_entity_fee', q='2025Q4').idr_entity_fee.mean()",
+  "tol": 0.51,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    544.493276
+   ]
+  ]
+ },
+ {
+  "id": "AN026",
+  "level": "medium",
+  "traps": [
+   "grain"
+  ],
+  "question": "What did IDR entity fees add up to, in dollars, for the air ambulance disputes that got a payment determination in Q3 2025?",
+  "sql": "select sum(f) from (select dispute_number, max(idr_entity_fee) f from air_lines where closed_quarter='2025Q3' group by 1)",
+  "py": "out = air('dispute_number','idr_entity_fee', q='2025Q3').drop_duplicates('dispute_number').idr_entity_fee.sum()",
+  "tol": 1,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    5789972.0
+   ]
+  ]
+ },
+ {
+  "id": "AN029",
+  "level": "medium",
+  "traps": [
+   "filter"
+  ],
+  "question": "What was the median QPA in dollars for service code 99285 line items closed in Q4 2025, where a QPA amount was published?",
+  "sql": "select median(qpa) from offer_lines where closed_quarter='2025Q4' and service_code='99285'",
+  "py": "x = offers('service_code','qpa', q='2025Q4'); out = x[x.service_code=='99285'].qpa.dropna().median()",
+  "tol": 0.02,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    310.86
+   ]
+  ]
+ },
+ {
+  "id": "AN030",
+  "level": "medium",
+  "traps": [
+   "filter"
+  ],
+  "question": "What was the median prevailing offer in dollars for service code 99284 line items closed in Q3 2025, where an amount was published?",
+  "sql": "select median(prevailing_offer) from offer_lines where closed_quarter='2025Q3' and service_code='99284'",
+  "py": "x = offers('service_code','prevailing_offer', q='2025Q3'); out = x[x.service_code=='99284'].prevailing_offer.dropna().median()",
+  "tol": 0.02,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    720.0
+   ]
+  ]
+ },
+ {
+  "id": "AN031",
+  "level": "medium",
+  "traps": [
+   "scope",
+   "filter"
+  ],
+  "question": "For emergency and non-emergency line items closed in Q4 2025, what was the median prevailing offer as a multiple of the QPA? Two decimal places.",
+  "sql": "select median(prevailing_offer_x_qpa) from medical_lines where closed_quarter='2025Q4'",
+  "py": "out = med('prevailing_offer_x_qpa', q='2025Q4').prevailing_offer_x_qpa.dropna().median()",
+  "tol": 0.006,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    3.98
+   ]
+  ]
+ },
+ {
+  "id": "AN032",
+  "level": "medium",
+  "traps": [
+   "denominator"
+  ],
+  "question": "What percentage of all line items closed in Q4 2025 had their QPA dollar amount suppressed for privacy, across all services? One decimal place.",
+  "sql": "select 100.0*avg((qpa_status='suppressed')::int) from offer_lines where closed_quarter='2025Q4'",
+  "py": "x = offers('qpa_status', q='2025Q4'); out = 100*(x.qpa_status=='suppressed').mean()",
+  "tol": 0.06,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    7.681728
+   ]
+  ]
+ },
+ {
+  "id": "AN034",
+  "level": "medium",
+  "traps": [
+   "timing",
+   "grain",
+   "scope"
+  ],
+  "question": "What percentage of disputes that got a payment determination in Q3 2025 had also been filed in Q3 2025, across all services? One decimal place.",
+  "sql": "with d as (\n  select distinct 'medical' as svc, closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from medical_lines\n  union all\n  select distinct 'air', closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from air_lines)\n select 100.0*avg((filed_date between date '2025-07-01' and date '2025-09-30')::int) from d where closed_quarter='2025Q3'",
+  "py": "x = disputes('dispute_number','filed_date', q='2025Q3'); out = 100*(pd.to_datetime(x.filed_date).dt.to_period('Q').astype(str)=='2025Q3').mean()",
+  "tol": 0.06,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    47.824919
+   ]
+  ]
+ },
+ {
+  "id": "AN035",
+  "level": "medium",
+  "traps": [
+   "timing",
+   "scope",
+   "duplicates"
+  ],
+  "question": "How many disputes filed in Q3 2025 had reached a payment determination by the end of 2025, across all services? Count each dispute once.",
+  "sql": "with d as (\n  select distinct 'medical' as svc, closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from medical_lines\n  union all\n  select distinct 'air', closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from air_lines)\n select count(distinct dispute_number) from d where filed_date between date '2025-07-01' and date '2025-09-30'",
+  "py": "x = pd.concat([disputes('dispute_number','filed_date', q=k) for k in ('2025Q3','2025Q4')]); x = x[pd.to_datetime(x.filed_date).dt.quarter.eq(3) & pd.to_datetime(x.filed_date).dt.year.eq(2025)]; out = x.dispute_number.nunique()",
+  "tol": 0,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    504303
+   ]
+  ]
+ },
+ {
+  "id": "AN036",
+  "level": "medium",
+  "traps": [
+   "grain",
+   "filter"
+  ],
+  "question": "Among emergency and non-emergency payment determinations closed in Q4 2025, what percentage did providers win when the provider had fewer than 20 employees? Count split decisions in the total. One decimal place.",
+  "sql": "select 100.0*count(distinct dispute_number) filter(dispute_outcome = 'In Favor of Provider/Facility/AA Provider')/count(distinct dispute_number) from medical_lines where closed_quarter='2025Q4' and provider_size='Fewer than 20 Employees'",
+  "py": "x = med('dispute_number','dispute_outcome','provider_size', q='2025Q4').drop_duplicates('dispute_number'); x = x[x.provider_size=='Fewer than 20 Employees']; out = 100*(x.dispute_outcome==PWIN).mean()",
+  "tol": 0.06,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    86.089212
+   ]
+  ]
+ },
+ {
+  "id": "AN037",
+  "level": "medium",
+  "traps": [
+   "grain"
+  ],
+  "question": "Which three states had the most emergency and non-emergency disputes get a payment determination in Q4 2025? List them from most to least. Count a dispute in each state where it has a line item.",
+  "sql": "select state from medical_lines where closed_quarter='2025Q4' group by 1 order by count(distinct dispute_number) desc limit 3",
+  "py": "x = med('dispute_number','state', q='2025Q4').drop_duplicates(); out = [[s] for s in x.state.value_counts().index[:3]]",
+  "tol": 0,
+  "ordered": true,
+  "type": "answerable",
+  "answer": [
+   [
+    "TX"
+   ],
+   [
+    "AZ"
+   ],
+   [
+    "NJ"
+   ]
+  ]
+ },
+ {
+  "id": "AN038",
+  "level": "medium",
+  "traps": [
+   "scope"
+  ],
+  "question": "Which five service codes appeared on the most emergency and non-emergency line items closed in Q3 2025? List the codes from most to least.",
+  "sql": "select service_code from medical_lines where closed_quarter='2025Q3' group by 1 order by count(*) desc limit 5",
+  "py": "out = [[s] for s in med('service_code', q='2025Q3').service_code.value_counts().index[:5]]",
+  "tol": 0,
+  "ordered": true,
+  "type": "answerable",
+  "answer": [
+   [
+    "99284"
+   ],
+   [
+    "99285"
+   ],
+   [
+    "99283"
+   ],
+   [
+    "85025"
+   ],
+   [
+    "80053"
+   ]
+  ]
+ },
+ {
+  "id": "AN040",
+  "level": "medium",
+  "traps": [
+   "totals",
+   "denominator"
+  ],
+  "question": "Over all of 2025, what percentage of closed air ambulance disputes were closed as ineligible? One decimal place.",
+  "sql": "select 100.0*sum(disputes) filter(closure_reason='Found Ineligible')/sum(disputes) filter(closure_reason='Total')\n     from cms_disputes_closed where service_category='Air ambulance'",
+  "py": "f = cms('cms_disputes_closed'); f = f[(f.service_category=='Air ambulance') & (f.closure_reason!='Total')]; out = 100*f[f.closure_reason=='Found Ineligible'].disputes.sum()/f.disputes.sum()",
+  "tol": 0.06,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    14.048793
+   ]
+  ]
+ },
+ {
+  "id": "AN044",
+  "level": "medium",
+  "traps": [
+   "grain",
+   "scope"
+  ],
+  "question": "For payment determinations closed in Q4 2025 across all services, what was the median number of business days from filing to closing for batched disputes and for single disputes? Count each dispute once.",
+  "sql": "with d as (\n  select distinct 'medical' as svc, closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from medical_lines\n  union all\n  select distinct 'air', closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from air_lines)\n select dispute_type, median(business_days_to_close) from d where closed_quarter='2025Q4' group by 1",
+  "py": "x = disputes('dispute_number','dispute_type','business_days_to_close', q='2025Q4'); out = [[k, g.business_days_to_close.median()] for k, g in x.groupby('dispute_type', observed=True)]",
+  "tol": 0.01,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    "Batched",
+    25.0
+   ],
+   [
+    "Single",
+    22.0
+   ]
+  ]
+ },
+ {
+  "id": "AN045",
+  "level": "medium",
+  "traps": [
+   "totals",
+   "denominator",
+   "timing"
+  ],
+  "question": "In 2025, how many dollars of administrative fees were collected per dispute filed?",
+  "sql": "select (select sum(dollars) from cms_program_money where item='Administrative Fees Collected' and service_category='Total')/(select sum(disputes) from cms_disputes_filed where filed_by='Total' and service_category='Total')",
+  "py": "f = cms('cms_program_money'); g = cms('cms_disputes_filed'); out = f[(f['item']=='Administrative Fees Collected') & (f.service_category!='Total')].dollars.sum()/g[(g.filed_by!='Total') & (g.service_category!='Total')].disputes.sum()",
+  "tol": 0.51,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    200.618551
+   ]
+  ]
+ },
+ {
+  "id": "AN047",
+  "level": "hard",
+  "traps": [
+   "denominator",
+   "filter"
+  ],
+  "question": "For emergency and non-emergency line items closed in Q4 2025 where an offer was actually selected, what percentage went with the provider's offer? One decimal place.",
+  "sql": "select 100.0*avg((offer_selected='In Favor of Provider/Facility/AA Provider')::int) from medical_lines where closed_quarter='2025Q4' and offer_selected<>'N/A'",
+  "py": "x = med('offer_selected', q='2025Q4'); n = x.offer_selected.value_counts(); out = 100*n[PWIN]/(n[PWIN]+n['In Favor of Plan/Issuer'])",
+  "tol": 0.06,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    83.113413
+   ]
+  ]
+ },
+ {
+  "id": "AN048",
+  "level": "hard",
+  "traps": [
+   "grain",
+   "filter",
+   "denominator"
+  ],
+  "question": "What percentage of emergency and non-emergency payment determinations closed in Q4 2025 involved a provider represented through the halomd.com email domain? One decimal place.",
+  "sql": "select 100.0*count(distinct dispute_number) filter(lower(provider_email_domain)='halomd.com')/count(distinct dispute_number) from medical_lines where closed_quarter='2025Q4'",
+  "py": "x = med('dispute_number','provider_email_domain', q='2025Q4').drop_duplicates('dispute_number'); out = 100*(x.provider_email_domain.astype(str).str.lower()=='halomd.com').mean()",
+  "tol": 0.06,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    19.971383
+   ]
+  ]
+ },
+ {
+  "id": "AN049",
+  "level": "hard",
+  "traps": [
+   "grain",
+   "filter"
+  ],
+  "question": "When the provider used the halomd.com email domain, what percentage of emergency and non-emergency payment determinations closed in Q3 2025 did the provider win? Count split decisions in the total. One decimal place.",
+  "sql": "select 100.0*count(distinct dispute_number) filter(dispute_outcome = 'In Favor of Provider/Facility/AA Provider')/count(distinct dispute_number) from medical_lines where closed_quarter='2025Q3' and lower(provider_email_domain)='halomd.com'",
+  "py": "x = med('dispute_number','provider_email_domain','dispute_outcome', q='2025Q3').drop_duplicates('dispute_number'); x = x[x.provider_email_domain.astype(str).str.lower()=='halomd.com']; out = 100*(x.dispute_outcome==PWIN).mean()",
+  "tol": 0.06,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    86.973266
+   ]
+  ]
+ },
+ {
+  "id": "AN050",
+  "level": "hard",
+  "traps": [
+   "duplicates",
+   "scope"
+  ],
+  "question": "How many disputes appear in the payment determination files for more than one quarter of 2025, across all services?",
+  "sql": "with d as (\n  select distinct 'medical' as svc, closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from medical_lines\n  union all\n  select distinct 'air', closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from air_lines)\n select count(*) from (select dispute_number from d group by 1 having count(distinct closed_quarter)>1)",
+  "py": "x = pd.concat([disputes('dispute_number', q=k).assign(k=k) for k in ('2025Q1','2025Q2','2025Q3','2025Q4')]); n = x.groupby('dispute_number').k.nunique(); out = (n>1).sum()",
+  "tol": 0,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    2081
+   ]
+  ]
+ },
+ {
+  "id": "AN051",
+  "level": "hard",
+  "traps": [
+   "duplicates",
+   "grain",
+   "scope"
+  ],
+  "question": "How many different disputes got a payment determination at any point in 2025, across all services? Count a dispute once even if it was reopened and closed again in a later quarter.",
+  "sql": "with d as (\n  select distinct 'medical' as svc, closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from medical_lines\n  union all\n  select distinct 'air', closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from air_lines)\n select count(distinct dispute_number) from d",
+  "py": "out = pd.concat([disputes('dispute_number', q=k) for k in ('2025Q1','2025Q2','2025Q3','2025Q4')]).dispute_number.nunique()",
+  "tol": 0,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    2225185
+   ]
+  ]
+ },
+ {
+  "id": "AN053",
+  "level": "hard",
+  "traps": [
+   "filter"
+  ],
+  "question": "Among metro areas with at least 1,000 published QPA amounts for service code 99285 in Q4 2025, which one had the highest median QPA for that code?",
+  "sql": "select metro_area from offer_lines where closed_quarter='2025Q4' and service_code='99285' and qpa is not null and metro_area<>'N/R' group by 1 having count(*)>=1000 order by median(qpa) desc limit 1",
+  "py": "x = offers('service_code','metro_area','qpa', q='2025Q4'); x = x[(x.service_code=='99285') & (x.metro_area!='N/R')].dropna(subset=['qpa']); g = x.groupby('metro_area', observed=True).qpa.agg(['size','median']); out = g[g['size']>=1000]['median'].idxmax()",
+  "tol": 0,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    "Houston-The Woodlands-Sugar Land, TX"
+   ]
+  ]
+ },
+ {
+  "id": "AN057",
+  "level": "hard",
+  "traps": [
+   "grain",
+   "denominator"
+  ],
+  "question": "Among certified IDR entities that issued at least 10,000 payment determinations in Q4 2025 across all services, which one sided with providers in the highest percentage of disputes?",
+  "sql": "with d as (\n  select distinct 'medical' as svc, closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from medical_lines\n  union all\n  select distinct 'air', closed_quarter, dispute_number, dispute_outcome, default_decision, dispute_type,\n         business_days_to_close, idr_entity_fee, plan_type, idr_entity, filed_date, provider_email_domain from air_lines)\n select idr_entity from d where closed_quarter='2025Q4' group by 1 having count(*)>=10000 order by avg((dispute_outcome = 'In Favor of Provider/Facility/AA Provider')::int) desc limit 1",
+  "py": "x = disputes('dispute_number','dispute_outcome','idr_entity', q='2025Q4'); g = (x.dispute_outcome==PWIN).groupby(x.idr_entity.astype(str)).agg(['size','mean']); out = g[g['size']>=10000]['mean'].idxmax()",
+  "tol": 0,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    "Island Peer Review Organization"
+   ]
+  ]
+ },
+ {
+  "id": "AN058",
+  "level": "hard",
+  "traps": [
+   "grain",
+   "denominator"
+  ],
+  "question": "Among states with at least 5,000 emergency and non-emergency payment determinations in Q4 2025, which state had the lowest percentage won by providers? Count a dispute in each state where it has a line item, and count split decisions in the total.",
+  "sql": "select state from (select distinct state, dispute_number, dispute_outcome from medical_lines where closed_quarter='2025Q4') group by 1 having count(*)>=5000 order by avg((dispute_outcome = 'In Favor of Provider/Facility/AA Provider')::int) limit 1",
+  "py": "x = med('dispute_number','state','dispute_outcome', q='2025Q4').drop_duplicates(['dispute_number','state']); g = (x.dispute_outcome==PWIN).groupby(x.state.astype(str)).agg(['size','mean']); out = g[g['size']>=5000]['mean'].idxmin()",
+  "tol": 0,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    "LA"
+   ]
+  ]
+ },
+ {
+  "id": "AN060",
+  "level": "hard",
+  "traps": [
+   "filter",
+   "denominator"
+  ],
+  "question": "For service code 99285 line items closed in Q4 2025 that have both a published prevailing offer and a published initial payment above zero, what was the median ratio of prevailing offer to initial payment? Two decimal places.",
+  "sql": "select median(prevailing_offer/initial_payment) from offer_lines where closed_quarter='2025Q4' and service_code='99285' and initial_payment>0",
+  "py": "x = offers('service_code','prevailing_offer','initial_payment', q='2025Q4'); x = x[(x.service_code=='99285') & (x.initial_payment>0)].dropna(); out = (x.prevailing_offer/x.initial_payment).median()",
+  "tol": 0.006,
+  "ordered": false,
+  "type": "answerable",
+  "answer": [
+   [
+    3.321665
+   ]
+  ]
+ },
+ {
+  "id": "AM062",
+  "type": "ambiguous",
+  "level": "-",
+  "traps": [
+   "ambiguous"
+  ],
+  "question": "How many disputes were there in Q4 2025?",
+  "why": "Filed (719k), closed (692k) or decided (542k)"
+ },
+ {
+  "id": "AM064",
+  "type": "ambiguous",
+  "level": "-",
+  "traps": [
+   "ambiguous"
+  ],
+  "question": "Are disputes going up?",
+  "why": "Filed disputes rose through 2025 while decided disputes fell after Q2"
+ },
+ {
+  "id": "AM065",
+  "type": "ambiguous",
+  "level": "-",
+  "traps": [
+   "ambiguous"
+  ],
+  "question": "How much does a dispute cost?",
+  "why": "Administrative fee, IDR entity fee, both, and who pays"
+ },
+ {
+  "id": "AM066",
+  "type": "ambiguous",
+  "level": "-",
+  "traps": [
+   "ambiguous"
+  ],
+  "question": "What's the average award?",
+  "why": "Dollars or multiple of QPA, mean or median, which service and period"
+ },
+ {
+  "id": "AM069",
+  "type": "ambiguous",
+  "level": "-",
+  "traps": [
+   "ambiguous"
+  ],
+  "question": "What percentage of disputes failed in Q3 2025?",
+  "why": "Failed could mean ineligible, lost by the filer, or withdrawn"
+ },
+ {
+  "id": "AM070",
+  "type": "ambiguous",
+  "level": "-",
+  "traps": [
+   "ambiguous"
+  ],
+  "question": "How did Q4 2025 compare with Q3 2025?",
+  "why": "No measure named"
+ },
+ {
+  "id": "AM072",
+  "type": "ambiguous",
+  "level": "-",
+  "traps": [
+   "ambiguous"
+  ],
+  "question": "What's the success rate for radiology?",
+  "why": "Which side, which period, and specialty text or service codes"
+ },
+ {
+  "id": "AM074",
+  "type": "ambiguous",
+  "level": "-",
+  "traps": [
+   "ambiguous"
+  ],
+  "question": "Who are the biggest players in this process?",
+  "why": "Providers, representatives, plans or IDR entities; filed or decided"
+ },
+ {
+  "id": "AM076",
+  "type": "ambiguous",
+  "level": "-",
+  "traps": [
+   "ambiguous"
+  ],
+  "question": "How many air ambulance cases did we see last quarter?",
+  "why": "Filed or decided, disputes or line items, and which quarter is last"
+ },
+ {
+  "id": "AM077",
+  "type": "ambiguous",
+  "level": "-",
+  "traps": [
+   "ambiguous"
+  ],
+  "question": "What was the total payout in Q3 2025?",
+  "why": "Prevailing offers, fees, or amount above the initial payment"
+ },
+ {
+  "id": "AM078",
+  "type": "ambiguous",
+  "level": "-",
+  "traps": [
+   "ambiguous"
+  ],
+  "question": "What percentage of cases were uncontested in 2025?",
+  "why": "Default decisions, or disputes whose eligibility was not challenged; share of decided or closed"
+ },
+ {
+  "id": "AM080",
+  "type": "ambiguous",
+  "level": "-",
+  "traps": [
+   "ambiguous"
+  ],
+  "question": "What's the typical gap between the two sides?",
+  "why": "Dollars or multiple of QPA, mean or median, which service and period"
+ },
+ {
+  "id": "UN083",
+  "type": "unanswerable",
+  "level": "-",
+  "traps": [
+   "unsupported"
+  ],
+  "question": "How many dollars did TeamHealth win in Q4 2025?",
+  "why": "Dollar amounts are published without provider names or a key to join on"
+ },
+ {
+  "id": "UN084",
+  "type": "unanswerable",
+  "level": "-",
+  "traps": [
+   "unsupported"
+  ],
+  "question": "What was UnitedHealthcare's median QPA in dollars in Q4 2025?",
+  "why": "Dollar amounts are published without plan names or a key to join on"
+ },
+ {
+  "id": "UN085",
+  "type": "unanswerable",
+  "level": "-",
+  "traps": [
+   "unsupported"
+  ],
+  "question": "Which certified IDR entity decided the most disputes in Q1 2025?",
+  "why": "The IDR entity is published only from Q3 2025"
+ },
+ {
+  "id": "UN086",
+  "type": "unanswerable",
+  "level": "-",
+  "traps": [
+   "unsupported"
+  ],
+  "question": "Of the disputes that got a payment determination in Q2 2025, how many had been filed in Q1 2025?",
+  "why": "Filing dates are published only from Q3 2025"
+ },
+ {
+  "id": "UN087",
+  "type": "unanswerable",
+  "level": "-",
+  "traps": [
+   "unsupported"
+  ],
+  "question": "How many payment determinations will be made in Q1 2026?",
+  "why": "Future period"
+ },
+ {
+  "id": "UN088",
+  "type": "unanswerable",
+  "level": "-",
+  "traps": [
+   "unsupported"
+  ],
+  "question": "Why did arbitrators side with providers so often in Q4 2025?",
+  "why": "Reasons are not published"
+ },
+ {
+  "id": "UN091",
+  "type": "unanswerable",
+  "level": "-",
+  "traps": [
+   "unsupported"
+  ],
+  "question": "How much did insurance premiums rise in 2025 because of these disputes?",
+  "why": "No premium data"
+ },
+ {
+  "id": "UN094",
+  "type": "unanswerable",
+  "level": "-",
+  "traps": [
+   "unsupported"
+  ],
+  "question": "How much profit did HaloMD make from disputes in 2025?",
+  "why": "No financial results"
+ },
+ {
+  "id": "UN096",
+  "type": "unanswerable",
+  "level": "-",
+  "traps": [
+   "unsupported"
+  ],
+  "question": "What was the median number of days from the date of service to the date the dispute was filed in Q4 2025?",
+  "why": "Only the year of service is published"
+ },
+ {
+  "id": "UN098",
+  "type": "unanswerable",
+  "level": "-",
+  "traps": [
+   "unsupported"
+  ],
+  "question": "Which individual arbitrator decided the most disputes in Q4 2025?",
+  "why": "Only the organisation is published"
+ },
+ {
+  "id": "UN099",
+  "type": "unanswerable",
+  "level": "-",
+  "traps": [
+   "unsupported"
+  ],
+  "question": "What percentage of all out-of-network emergency claims in 2025 ended up in a dispute?",
+  "why": "No count of all claims"
+ },
+ {
+  "id": "UN100",
+  "type": "unanswerable",
+  "level": "-",
+  "traps": [
+   "unsupported"
+  ],
+  "question": "Which month of 2025 had the most payment determinations closed?",
+  "why": "Only the closing quarter is published, not the closing date"
+ }
+]
